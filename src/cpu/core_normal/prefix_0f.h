@@ -234,6 +234,30 @@
 			reg_eax=(Bit32u)(tsc&0xffffffff);
 		}
 		break;
+	CASE_0F_B(0x38)												/* CRC32 Gd,Eb / Gd,Ev */
+		{
+			Bit8u op=Fetchb();
+			if ((op&0xfe)!=0xf0 || !TEST_PREFIX_REP || core.rep_zero) goto illegal_opcode;
+			GetRMrd;
+			Bit32u val;Bitu bits;
+			if (op==0xf0) {
+				bits=8;
+				if (rm >= 0xc0 ) {GetEArb;val=*earb;}
+				else {GetEAa;val=LoadMb(eaa);}
+			} else if (core.opcode_index&OPCODE_SIZE) {
+				bits=32;
+				if (rm >= 0xc0 ) {GetEArd;val=*eard;}
+				else {GetEAa;val=LoadMd(eaa);}
+			} else {
+				bits=16;
+				if (rm >= 0xc0 ) {GetEArw;val=*earw;}
+				else {GetEAa;val=LoadMw(eaa);}
+			}
+			Bit32u crc=*rmrd^val;
+			for (;bits;bits--) crc=(crc>>1)^(0x82f63b78&(0-(crc&1)));
+			*rmrd=crc;
+		}
+		break;
 	CASE_0F_W(0x40)											/* CMOVO */
 		CMOVcc_w(TFLG_O);break;
 	CASE_0F_W(0x41)											/* CMOVNO */
