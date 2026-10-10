@@ -65,6 +65,7 @@ namespace DBP_Option
 		menu_time,
 		menu_transparency,
 		startup_message,
+		dac_index_reset,
 		// Input
 		map_osd,
 		mouse_input,
@@ -343,6 +344,17 @@ static retro_core_option_v2_definition option_defs[DBP_Option::_OPTIONS_TOTAL] =
 			{ "false", "Off" },
 		},
 		"true"
+	},
+	{
+		"dosbox_pure_dac_index_reset",
+		"Advanced > Reset Palette Index On Mode Set", NULL,
+		"Leave the VGA palette write index at 0 after a mode set instead of 248. Needed by programs written against VM BIOSes.", NULL,
+		DBP_OptionCat::General,
+		{
+			{ "false", "Off (default)" },
+			{ "true", "On" },
+		},
+		"false"
 	},
 
 	// Input
