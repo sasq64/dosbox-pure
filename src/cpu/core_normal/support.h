@@ -94,6 +94,22 @@ static INLINE Bit32s Fetchds() {
 		else {GetEAa;SaveMb(eaa,(cc) ? 1 : 0);}				\
 	}
 
+#define CMOVcc_w(cc)																\
+	{																				\
+		if (CPU_ArchitectureType<CPU_ARCHTYPE_PENTIUMSLOW) goto illegal_opcode;	\
+		GetRMrw;																	\
+		if (rm >= 0xc0 ) {GetEArw;if (cc) *rmrw=*earw;}								\
+		else {GetEAa;Bit16u val=LoadMw(eaa);if (cc) *rmrw=val;}						\
+	}
+
+#define CMOVcc_d(cc)																\
+	{																				\
+		if (CPU_ArchitectureType<CPU_ARCHTYPE_PENTIUMSLOW) goto illegal_opcode;	\
+		GetRMrd;																	\
+		if (rm >= 0xc0 ) {GetEArd;if (cc) *rmrd=*eard;}								\
+		else {GetEAa;Bit32u val=LoadMd(eaa);if (cc) *rmrd=val;}						\
+	}
+
 #include "helpers.h"
 #include "table_ea.h"
 #include "../modrm.h"

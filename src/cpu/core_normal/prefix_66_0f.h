@@ -144,6 +144,38 @@
 			*rmrd=(Bit32u)limit;
 		}
 		break;
+	CASE_0F_D(0x40)											/* CMOVO */
+		CMOVcc_d(TFLG_O);break;
+	CASE_0F_D(0x41)											/* CMOVNO */
+		CMOVcc_d(TFLG_NO);break;
+	CASE_0F_D(0x42)											/* CMOVB */
+		CMOVcc_d(TFLG_B);break;
+	CASE_0F_D(0x43)											/* CMOVNB */
+		CMOVcc_d(TFLG_NB);break;
+	CASE_0F_D(0x44)											/* CMOVZ */
+		CMOVcc_d(TFLG_Z);break;
+	CASE_0F_D(0x45)											/* CMOVNZ */
+		CMOVcc_d(TFLG_NZ);break;
+	CASE_0F_D(0x46)											/* CMOVBE */
+		CMOVcc_d(TFLG_BE);break;
+	CASE_0F_D(0x47)											/* CMOVNBE */
+		CMOVcc_d(TFLG_NBE);break;
+	CASE_0F_D(0x48)											/* CMOVS */
+		CMOVcc_d(TFLG_S);break;
+	CASE_0F_D(0x49)											/* CMOVNS */
+		CMOVcc_d(TFLG_NS);break;
+	CASE_0F_D(0x4a)											/* CMOVP */
+		CMOVcc_d(TFLG_P);break;
+	CASE_0F_D(0x4b)											/* CMOVNP */
+		CMOVcc_d(TFLG_NP);break;
+	CASE_0F_D(0x4c)											/* CMOVL */
+		CMOVcc_d(TFLG_L);break;
+	CASE_0F_D(0x4d)											/* CMOVNL */
+		CMOVcc_d(TFLG_NL);break;
+	CASE_0F_D(0x4e)											/* CMOVLE */
+		CMOVcc_d(TFLG_LE);break;
+	CASE_0F_D(0x4f)											/* CMOVNLE */
+		CMOVcc_d(TFLG_NLE);break;
 	CASE_0F_D(0x80)												/* JO */
 		JumpCond32_d(TFLG_O);break;
 	CASE_0F_D(0x81)												/* JNO */
