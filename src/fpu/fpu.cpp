@@ -26,6 +26,7 @@
 #include "mem.h"
 #include "fpu.h"
 #include "cpu.h"
+#include "../cpu/lazyflags.h"
 
 FPU_rec fpu;
 Bit64s fpu_r64s[9];
@@ -52,6 +53,24 @@ Bit16u FPU_GetTag(void){
 			STATUS WORD =>	FPU_SET_TOP(TOP) BEFORE a read
 			TOP=FPU_GET_TOP() after a write;
 			*/
+
+static void FPU_FCOMI(Bitu st, Bitu other){
+	FillFlags();
+	reg_flags &= ~(FLAG_OF|FLAG_SF|FLAG_AF|FLAG_ZF|FLAG_PF|FLAG_CF);
+	if(((fpu.tags[st] != TAG_Valid) && (fpu.tags[st] != TAG_Zero)) ||
+		((fpu.tags[other] != TAG_Valid) && (fpu.tags[other] != TAG_Zero)) ||
+		fpu.regs[st].d != fpu.regs[st].d || fpu.regs[other].d != fpu.regs[other].d){
+		reg_flags |= FLAG_ZF|FLAG_PF|FLAG_CF;
+	} else if(fpu.regs[st].d == fpu.regs[other].d){
+		reg_flags |= FLAG_ZF;
+	} else if(fpu.regs[st].d < fpu.regs[other].d){
+		reg_flags |= FLAG_CF;
+	}
+}
+
+static void FPU_FCMOV(Bitu other, bool cond){
+	if(cond) FPU_FST(other,TOP);
+}
 
 static void EATREE(Bitu _rm){
 	Bitu group=(_rm >> 3) & 7;
@@ -315,6 +334,18 @@ void FPU_ESC2_Normal(Bitu rm) {
 	Bitu group=(rm >> 3) & 7;
 	Bitu sub=(rm & 7);
 	switch(group){
+	case 0x00:		/* FCMOVB STi */
+		FPU_FCMOV(STV(sub),get_CF()!=0);
+		break;
+	case 0x01:		/* FCMOVE STi */
+		FPU_FCMOV(STV(sub),get_ZF()!=0);
+		break;
+	case 0x02:		/* FCMOVBE STi */
+		FPU_FCMOV(STV(sub),get_CF()!=0 || get_ZF()!=0);
+		break;
+	case 0x03:		/* FCMOVU STi */
+		FPU_FCMOV(STV(sub),get_PF()!=0);
+		break;
 	case 0x05:
 		switch(sub){
 		case 0x01:		/* FUCOMPP */
@@ -370,6 +401,22 @@ void FPU_ESC3_Normal(Bitu rm) {
 	Bitu group=(rm >> 3) & 7;
 	Bitu sub=(rm & 7);
 	switch (group) {
+	case 0x00:		/* FCMOVNB STi */
+		FPU_FCMOV(STV(sub),get_CF()==0);
+		break;
+	case 0x01:		/* FCMOVNE STi */
+		FPU_FCMOV(STV(sub),get_ZF()==0);
+		break;
+	case 0x02:		/* FCMOVNBE STi */
+		FPU_FCMOV(STV(sub),get_CF()==0 && get_ZF()==0);
+		break;
+	case 0x03:		/* FCMOVNU STi */
+		FPU_FCMOV(STV(sub),get_PF()==0);
+		break;
+	case 0x05:		/* FUCOMI STi */
+	case 0x06:		/* FCOMI STi */
+		FPU_FCOMI(TOP,STV(sub));
+		break;
 	case 0x04:
 		switch (sub) {
 		case 0x00:				//FNENI
@@ -619,6 +666,11 @@ void FPU_ESC7_Normal(Bitu rm) {
 				FPU_LOG_WARN(7,false,group,sub);
 				break;
 		}
+		break;
+	case 0x05:  /* FUCOMIP STi */
+	case 0x06:  /* FCOMIP STi */
+		FPU_FCOMI(TOP,STV(sub));
+		FPU_FPOP();
 		break;
 	default:
 		FPU_LOG_WARN(7,false,group,sub);

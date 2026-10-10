@@ -220,6 +220,7 @@ static void dh_fpu_esc1(){
 static void dh_fpu_esc2(){
 	dyn_get_modrm();  
 	if (decode.modrm.val >= 0xc0) { 
+		if (decode.modrm.val < 0xe0) gen_needflags();	/* FCMOVcc */
 		cache_addb(0xda);
 		cache_addb(decode.modrm.val);
 	} else {
@@ -235,6 +236,16 @@ static void dh_fpu_esc3(){
 		Bitu group=(decode.modrm.val >> 3) & 7;
 		Bitu sub=(decode.modrm.val & 7);
 		switch (group) {
+		case 0x00:	/* FCMOVNB STi */
+		case 0x01:	/* FCMOVNE STi */
+		case 0x02:	/* FCMOVNBE STi */
+		case 0x03:	/* FCMOVNU STi */
+		case 0x05:	/* FUCOMI STi */
+		case 0x06:	/* FCOMI STi */
+			gen_needflags();
+			cache_addb(0xdb);
+			cache_addb(decode.modrm.val);
+			break;
 		case 0x04:
 			switch (sub) {
 			case 0x00:				//FNENI
@@ -397,6 +408,12 @@ static void dh_fpu_esc7(){
 					FPU_LOG_WARN(7,false,4,sub);
 					break;
 			}
+			break;
+		case 0x05:  /* FUCOMIP STi */
+		case 0x06:  /* FCOMIP STi */
+			gen_needflags();
+			cache_addb(0xdf);
+			cache_addb(decode.modrm.val);
 			break;
 		default:
 			FPU_LOG_WARN(7,false,group,sub);
