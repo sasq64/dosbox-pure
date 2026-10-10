@@ -64,6 +64,7 @@ namespace DBP_Option
 		conf,
 		menu_time,
 		menu_transparency,
+		startup_message,
 		// Input
 		map_osd,
 		mouse_input,
@@ -331,6 +332,17 @@ static retro_core_option_v2_definition option_defs[DBP_Option::_OPTIONS_TOTAL] =
 			{ "10", "10%" }, { "20", "20%" }, { "30", "30%" }, { "40", "40%" }, { "50", "50%" }, { "60", "60%" }, { "70", "70%" }, { "80", "80%" }, { "90", "90%" }, { "100", "100%" },
 		},
 		"70"
+	},
+	{
+		"dosbox_pure_startup_message",
+		"Advanced > Shell Startup Message", NULL,
+		"Print the DOSBox welcome banner when the command shell starts.", NULL,
+		DBP_OptionCat::General,
+		{
+			{ "true", "On (default)" },
+			{ "false", "Off" },
+		},
+		"true"
 	},
 
 	// Input

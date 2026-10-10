@@ -28,6 +28,7 @@
 #include "support.h"
 
 extern Bitu PIC_Ticks;
+extern bool dbp_startup_message;
 
 Bitu call_shellstop;
 /* Larger scope so shell_del autoexec can use it to
@@ -333,6 +334,7 @@ void DOS_Shell::Run(void) {
 	}
 	/* Start a normal shell and check for a first command init */
 	if (cmd->FindString("/INIT",line,true)) {
+		if (dbp_startup_message) {
 		WriteOut(MSG_Get("SHELL_STARTUP_BEGIN"),VERSION);
 #if C_DEBUG
 		WriteOut(MSG_Get("SHELL_STARTUP_DEBUG"));
@@ -340,6 +342,7 @@ void DOS_Shell::Run(void) {
 		if (machine == MCH_CGA) WriteOut(MSG_Get("SHELL_STARTUP_CGA"));
 		if (machine == MCH_HERC) WriteOut(MSG_Get("SHELL_STARTUP_HERC"));
 		WriteOut(MSG_Get("SHELL_STARTUP_END"));
+		}
 
 		strcpy(input_line,line.c_str());
 		line.erase();

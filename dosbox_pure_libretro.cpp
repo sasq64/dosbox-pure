@@ -62,6 +62,7 @@ static enum DBP_SerializeMode : Bit8u { DBPSERIALIZE_STATES, DBPSERIALIZE_REWIND
 static bool dbp_game_running, dbp_pause_events, dbp_paused_midframe, dbp_frame_pending, dbp_biosreboot, dbp_biospoweroff, dbp_system_cached, dbp_system_scannable, dbp_refresh_memmaps;
 static bool dbp_optionsupdatecallback, dbp_reboot_set64mem, dbp_use_network, dbp_had_game_running, dbp_strict_mode, dbp_legacy_save, dbp_wasloaded, dbp_skip_c_mount;
 static signed char dbp_menu_time, dbp_conf_loading, dbp_reboot_machine;
+bool dbp_startup_message = true;
 static Bit8u dbp_alphablend_base;
 static float dbp_auto_target, dbp_last_fastforward;
 static Bit32u dbp_lastmenuticks, dbp_framecount, dbp_emu_waiting, dbp_paused_work;
@@ -2401,6 +2402,7 @@ static bool check_variables()
 	DBPArchive::accomodate_delta_encoding = (dbp_serializemode == DBPSERIALIZE_REWIND);
 	dbp_conf_loading = DBP_Option::Get(DBP_Option::conf)[0];
 	dbp_menu_time = (char)atoi(DBP_Option::Get(DBP_Option::menu_time));
+	dbp_startup_message = (DBP_Option::Get(DBP_Option::startup_message)[0] != 'f');
 
 	bool cycles_changed = false;
 	const char* cycles = DBP_Option::Get(DBP_Option::cycles, &cycles_changed);
