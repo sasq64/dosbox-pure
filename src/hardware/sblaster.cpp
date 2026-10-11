@@ -234,6 +234,10 @@ static void CheckDMAEnd();
 static void END_DMA_Event(Bitu);
 static void DMA_Silent_Event(Bitu val);
 static void GenerateDMASound(Bitu size);
+static void DMA_DAC_Event(Bitu val);
+// The DMA count holds less than one sample: the program rewrites that sample
+// from its timer and has the card fetch it over and over (Crystal Dream).
+static bool dma_dac;
 
 static void DSP_SetSpeaker(bool how) {
 	if (sb.speaker==how) return;
@@ -309,6 +313,13 @@ static void DSP_DMA_CallBack(DmaChannel * chan, DMAEvent event) {
 			DSP_ChangeMode(MODE_DMA);
 //			sb.mode=MODE_DMA;
 			CheckDMAEnd();
+			PIC_RemoveEvents(DMA_DAC_Event);
+			dma_dac = sb.dma.mode==DSP_DMA_8 && chan->basecnt < (Bitu)(sb.dma.stereo ? 2 : 1);
+			if (dma_dac) {
+				// Fetch at the full rate in stereo too, the timer runs at that
+				sb.chan->SetFreq(sb.freq);
+				PIC_AddEvent(DMA_DAC_Event,1000.0f/sb.freq);
+			}
 			LOG(LOG_SB,LOG_NORMAL)("DMA unmasked,starting output, auto %d block %d",chan->autoinit,chan->basecnt);
 		}
 	}
@@ -434,7 +445,7 @@ static void GenerateDMASound(Bitu size) {
 		if (sb.dma.left <= size)
 			size = sb.dma.left;
 	} else {
-		if (sb.dma.left <= sb.dma.min)
+		if (sb.dma.left <= sb.dma.min && !dma_dac)
 			size = sb.dma.left;
 	}
 	//DBP: limit size (maybe DMA_BUFSIZE should be doubled instead)
@@ -625,6 +636,12 @@ static void DMA_Silent_Event(Bitu val) {
 
 static void END_DMA_Event(Bitu val) {
 	GenerateDMASound(val);
+}
+
+static void DMA_DAC_Event(Bitu /*val*/) {
+	if (!dma_dac || sb.mode!=MODE_DMA) return;
+	GenerateDMASound(sb.dma.stereo ? 2 : 1);
+	if (sb.mode==MODE_DMA) PIC_AddEvent(DMA_DAC_Event,1000.0f/sb.freq);
 }
 
 static void CheckDMAEnd(void) {
@@ -1537,6 +1554,9 @@ static Bitu read_sb(Bitu port,Bitu /*iolen*/) {
 	case DSP_WRITE_STATUS:
 		switch (sb.dsp.state) {
 		case DSP_S_NORMAL:
+			// Before the SB16 the DSP is only busy while it fetches over DMA.
+			// Crystal Dream polls this to know when to start its next block.
+			if (sb.type != SBT_16 && !(sb.mode == MODE_DMA && (sb.dma.autoinit || sb.dma.left >= sb.dma.min))) return 0x7f;
 			sb.dsp.write_busy++;
 			if (sb.dsp.write_busy & 8) return 0xff;
 			return 0x7f;
