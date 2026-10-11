@@ -47,6 +47,20 @@ static void DoString(STRING_OP type) {
 	}
 	//DBP: Added implementation of accuracy improvements and page fault handling from DOSBox-X by Jonathan Campbell
 	//     Source: https://github.com/joncampbell123/dosbox-x/commit/59bcdd3
+	Bitu count_over=0;
+	if (count && cpu.pmode && !(reg_flags & FLAG_VM) && ((type>=R_INSB && type<=R_MOVSD) || (type>=R_STOSB && type<=R_STOSD))
+			&& cpu_es_limit.sel==SegValue(es) && cpu_es_limit.base==di_base) {
+		const Bitu size=(Bitu)1<<(type%3), limit=cpu_es_limit.limit;
+		Bitu fit=(di_index>limit || limit-di_index<size-1) ? 0 : count;
+		if (fit && add_index>0 && (limit-di_index-(size-1))/size+1<count) fit=(limit-di_index-(size-1))/size+1;
+		if (!fit) {
+			CPU_Exception(EXCEPTION_GP,0);
+			LOADIP;
+			return;
+		}
+		count_over=count-fit;
+		count=fit;
+	}
 	if (count) { PAGE_FAULT_CLEANUP_TRY() switch (type) {
 	case R_OUTSB:
 		do {
@@ -232,6 +246,7 @@ static void DoString(STRING_OP type) {
 	reg_edi&=(~add_mask);
 	reg_edi|=(di_index & add_mask);
 	if (TEST_PREFIX_REP) {
+		count+=count_over;
 		reg_ecx&=(~add_mask);
 		reg_ecx|=(count & add_mask);
 
@@ -259,6 +274,7 @@ static void DoString(STRING_OP type) {
 		reg_edi&=(~add_mask);
 		reg_edi|=(di_index & add_mask);
 		if (TEST_PREFIX_REP) {
+			count+=count_over;
 			reg_ecx&=(~add_mask);
 			reg_ecx|=(count & add_mask);
 		}

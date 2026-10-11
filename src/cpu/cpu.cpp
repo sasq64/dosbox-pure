@@ -2021,6 +2021,8 @@ void CPU_VERW(Bitu selector) {
 	SETFLAGBIT(ZF,true);
 }
 
+CPU_ESLimit cpu_es_limit = { 0, 0, 0xffffffff };
+
 bool CPU_SetSegGeneral(SegNames seg,Bitu value) {
 	value &= 0xffff;
 	if (!cpu.pmode || (reg_flags & FLAG_VM)) {
@@ -2109,6 +2111,11 @@ bool CPU_SetSegGeneral(SegNames seg,Bitu value) {
 
 			Segs.val[seg]=value;
 			Segs.phys[seg]=desc.GetBase();
+			if (seg==es) {
+				cpu_es_limit.sel=(Bit16u)value;
+				cpu_es_limit.base=desc.GetBase();
+				cpu_es_limit.limit=(desc.Type()&0x0c)==0x04 ? 0xffffffff : (Bit32u)desc.GetLimit();
+			}
 		}
 
 		return false;

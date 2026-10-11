@@ -494,6 +494,10 @@ struct CPUBlock {
 
 extern CPUBlock cpu;
 
+// Limit ES was last loaded with in protected mode, for string writes past it
+struct CPU_ESLimit { Bit16u sel; PhysPt base; Bit32u limit; };
+extern CPU_ESLimit cpu_es_limit;
+
 static INLINE void CPU_SetFlagsd(Bitu word) {
 	Bitu mask=cpu.cpl ? FMASK_NORMAL : FMASK_ALL;
 	CPU_SetFlags(word,mask);
