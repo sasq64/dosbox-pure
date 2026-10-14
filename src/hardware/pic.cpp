@@ -181,7 +181,6 @@ static void write_command(Bitu port,Bitu val,Bitu /*iolen*/) {
 	PIC_Controller * pic = &pics[port==0x20 ? 0 : 1];
 
 	if (GCC_UNLIKELY(val&0x10)) {		// ICW1 issued
-		if (val&0x04) E_Exit("PIC: 4 byte interval not handled");
 		if (val&0x08) E_Exit("PIC: level triggered mode not handled");
 		if (val&0xe0) E_Exit("PIC: 8080/8085 mode not handled");
 		pic->set_imr(0);
