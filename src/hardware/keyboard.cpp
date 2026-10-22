@@ -53,11 +53,17 @@ static struct {
 	Bit8u down[(KBD_LAST+7)/8];
 } keyb;
 
+static void KEYBOARD_RaiseIRQ(Bitu /*val*/) {
+	if (keyb.p60changed) PIC_ActivateIRQ(1);
+}
+
 static void KEYBOARD_SetPort60(Bit8u val) {
 	keyb.p60changed=true;
 	keyb.p60data=val;
 	if (machine==MCH_PCJR) PIC_ActivateIRQ(6);
-	else PIC_ActivateIRQ(1);
+	// A program polling port 64h with IRQ1 unmasked (Admire's Symbology) only
+	// sees a scancode if the BIOS handler does not take it first.
+	else PIC_AddEvent(KEYBOARD_RaiseIRQ,0.01f);
 }
 
 static void KEYBOARD_TransferBuffer(Bitu /*val*/) {
@@ -438,7 +444,7 @@ void DBP_KEYBOARD_ReleaseKeys() {
 
 #include <dbp_serialize.h>
 
-DBP_SERIALIZE_SET_POINTER_LIST(PIC_EventHandler, KEYBOARD, KEYBOARD_TransferBuffer);
+DBP_SERIALIZE_SET_POINTER_LIST(PIC_EventHandler, KEYBOARD, KEYBOARD_TransferBuffer, KEYBOARD_RaiseIRQ);
 
 void DBPSerialize_Keyboard(DBPArchive& ar)
 {
