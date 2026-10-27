@@ -429,6 +429,7 @@ void KEYBOARD_Init(Section* /*sec*/) {
 	keyb.scanning = true;
 	keyb.command = CMD_NONE;
 	keyb.p60changed = false;
+	keyb.p60data = 0xaa; // self-test passed, the last byte a real keyboard sent
 	keyb.repeat.key = KBD_NONE;
 	keyb.repeat.pause = 500;
 	keyb.repeat.rate = 33;
